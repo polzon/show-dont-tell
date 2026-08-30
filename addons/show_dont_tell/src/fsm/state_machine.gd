@@ -1,9 +1,8 @@
 @icon("uid://deryyg2hbmaaw")
 class_name StateMachine
-extends FiniteState
+extends Node
 ## Implementation of a FiniteStateMachine.
 
-signal enabled_toggled
 ## Emits after [signal state_end] when the previous state
 ## is finished.
 signal state_start(started_state: FiniteState)
@@ -11,26 +10,18 @@ signal state_start(started_state: FiniteState)
 ## is finished.
 signal state_end(end_state: FiniteState)
 
-@export var enabled: bool = true:
-	set = _set_enabled
-
 ## Current [FiniteState] the parent node is in.
 var state: FiniteState:
 	set = set_state
 ## The previous [Command] that was called through [method handle_command].
 var current_action: Command
 
-var _initial_process_mode: ProcessMode
-var _has_set_initial_process_mode: bool = false
-
 
 func find_state_of_type(state_type: GDScript) -> FiniteState:
-	return get_child_state(state_type) as FiniteState
-
-
-func _init() -> void:
-	super._init()
-	enabled_toggled.connect(_on_enabled_toggled)
+	for node: Node in get_children(false):
+		if is_instance_of(node, state_type):
+			return node as FiniteState
+	return null
 
 
 func _ready() -> void:
@@ -38,7 +29,6 @@ func _ready() -> void:
 	var first_state := _find_first_finite_state()
 	if first_state:
 		change_state_node(first_state)
-	super._ready()
 
 	if Engine.is_editor_hint():
 		set_process(false)
@@ -63,11 +53,6 @@ func _action_process(command: Command) -> void:
 		state._handle_command(command)
 
 
-func _on_enabled_toggled() -> void:
-	set_process(enabled)
-	set_physics_process(enabled)
-
-
 func _find_first_finite_state() -> FiniteState:
 	for node: Node in get_children(false):
 		if node is FiniteState:
@@ -86,44 +71,14 @@ func set_state(new_state: FiniteState) -> void:
 
 
 func handle_command(command: Command) -> void:
-	if enabled:
-		_action_process(command)
-
-
-## Interrupts and immediately changes the current [FiniteState].
-## If wanting to wait for the state to finish instead, use [method queue_state].
-func change_state(new_state: GDScript) -> void:
-	var state_node := find_state_of_type(new_state)
-	assert(
-		state_node,
-		(
-			"Trying to change to invalid state: %s, result: %s"
-			% [new_state.get_global_name(), state_node]
-		)
-	)
-	change_state_node(state_node)
+	_action_process(command)
 
 
 func change_state_node(state_node: FiniteState) -> void:
-	assert(state_node, "Trying to change to null state!")
-	if enabled:
-		state = state_node
-
-
-func _set_enabled(is_enabled: bool) -> void:
-	enabled = is_enabled
-	if not _has_set_initial_process_mode:
-		_initial_process_mode = process_mode
-		_has_set_initial_process_mode = true
-	process_mode = (
-		_initial_process_mode if is_enabled else Node.PROCESS_MODE_DISABLED
-	)
-	enabled_toggled.emit()
+	state = state_node
 
 
 func _propagate_state_machine() -> void:
-	if Engine.is_editor_hint():
-		return
 	for child: Node in get_children():
 		var child_state := child as FiniteState
 		if child_state:

@@ -139,7 +139,7 @@ func _tick_transition_condition(condition: TransitionCondition) -> void:
 			"FiniteState: ",
 			"Transitioning from %s to %s." % [name, exit_node.name]
 		)
-	if not state_machine or not state_machine.enabled:
+	if not state_machine:
 		return
 	condition.before_transition()
 	state_machine.change_state_node(exit_node)
@@ -163,7 +163,7 @@ func _set_state_machine(new_state_machine: StateMachine) -> void:
 	state_machine = new_state_machine
 	if state_data:
 		state_data.state_machine = state_machine
-		_propagate_state_machine()
+	_propagate_state_machine()
 
 
 ## Returns the active [FiniteState] the [StateMachine] is processing.
@@ -176,8 +176,8 @@ func current_state() -> FiniteState:
 
 func find_state_of_type(state_type: GDScript) -> FiniteState:
 	if not state_machine:
-		return
-	return state_machine.get_child_state(state_type) as FiniteState
+		return null
+	return state_machine.find_state_of_type(state_type)
 
 
 ## Returns if this is the current state being processed by the [StateMachine].
