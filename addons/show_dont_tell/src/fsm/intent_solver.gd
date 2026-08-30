@@ -92,7 +92,7 @@ func _reconstruct(
 
 
 func advance() -> bool:
-	if not state_machine or not state_machine.enabled:
+	if not state_machine:
 		return false
 	if _plan.is_empty():
 		return false

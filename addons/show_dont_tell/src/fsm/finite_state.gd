@@ -8,8 +8,12 @@ extends BaseState
 
 signal state_started
 signal state_ended
-## Emitted after [method change_state_node] has been called.
+## Emitted when this state becomes the machine's current state.
 signal state_changed(new_state: FiniteState)
+## Emitted when this state requests the [StateMachine] to switch to
+## [param new_state]. Parents forward this upward until it reaches the
+## [StateMachine].
+signal requested_state_change(new_state: FiniteState)
 
 enum TickMode { PROCESS, PHYSICS }
 
@@ -23,19 +27,52 @@ enum TickMode { PROCESS, PHYSICS }
 ## on [method _physics_process].
 @export var tick_mode := TickMode.PHYSICS
 
-## The [StateMachine] that is handling the [FiniteState].
+## The [StateMachine] that is handling the [FiniteState]. Resolved by
+## walking up the ancestor chain.
 var state_machine: StateMachine:
-	set = _set_state_machine
-
-
-func _init() -> void:
-	child_order_changed.connect(_propagate_state_machine)
+	get = get_state_machine
 
 
 func _ready() -> void:
+	child_entered_tree.connect(_on_child_entered_tree)
+	_connect_child_state_signals()
 	_set_state_data(state_data)
 	if state_data:
 		state_data.ready()
+
+
+func _on_child_entered_tree(child: Node) -> void:
+	var child_state := child as FiniteState
+	if child_state:
+		_connect_child_state_signals()
+
+
+## Connects every direct [FiniteState] child's
+## [signal requested_state_change] so requests bubble upward.
+func _connect_child_state_signals() -> void:
+	for child: Node in get_children():
+		var child_state := child as FiniteState
+		if child_state and not child_state.requested_state_change.is_connected(
+			_on_child_requested_state_change
+		):
+			child_state.requested_state_change.connect(
+				_on_child_requested_state_change
+			)
+
+
+func _on_child_requested_state_change(new_state: FiniteState) -> void:
+	requested_state_change.emit(new_state)
+
+
+## Finds the owning [StateMachine] by walking up the ancestor chain.
+func get_state_machine() -> StateMachine:
+	var ancestor: Node = get_parent()
+	while ancestor:
+		var machine := ancestor as StateMachine
+		if machine:
+			return machine
+		ancestor = ancestor.get_parent()
+	return null
 
 
 ## Propagated from the [StateMachine] while this is the current state.
@@ -65,6 +102,7 @@ func _handle_intent(intent: MoveDirectionIntent) -> void:
 
 ## Called when this node is made active by the [StateMachine].
 func _on_state_start() -> void:
+	state_changed.emit(self)
 	if not state_data:
 		state_started.emit()
 
@@ -139,31 +177,15 @@ func _tick_transition_condition(condition: TransitionCondition) -> void:
 			"FiniteState: ",
 			"Transitioning from %s to %s." % [name, exit_node.name]
 		)
-	if not state_machine:
-		return
 	condition.before_transition()
-	state_machine.change_state_node(exit_node)
+	requested_state_change.emit(exit_node)
 	condition.after_transition()
-
-
-func _propagate_state_machine() -> void:
-	for child: Node in get_children():
-		var child_state := child as FiniteState
-		if child_state:
-			child_state.state_machine = state_machine
 
 
 func _set_state_data(new_state_data: StateData) -> void:
 	state_data = new_state_data
 	if state_data:
 		state_data.parent_state = self
-
-
-func _set_state_machine(new_state_machine: StateMachine) -> void:
-	state_machine = new_state_machine
-	if state_data:
-		state_data.state_machine = state_machine
-	_propagate_state_machine()
 
 
 ## Returns the active [FiniteState] the [StateMachine] is processing.
@@ -194,10 +216,9 @@ func change_state(new_state: GDScript) -> void:
 
 
 func change_state_node(state_node: FiniteState) -> void:
-	if not state_machine or not state_node:
+	if not state_node:
 		return
-	state_machine.change_state_node(state_node)
-	state_changed.emit(state_node)
+	requested_state_change.emit(state_node)
 
 
 func _get_configuration_warnings() -> PackedStringArray:
