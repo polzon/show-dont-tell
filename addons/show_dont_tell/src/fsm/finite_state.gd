@@ -53,6 +53,16 @@ func _handle_command(_command: Command) -> void:
 		state_data.handle_command(_command)
 
 
+## Propagated from the [StateMachine] while this is the current state.
+## Mirrors [method _handle_command] for continuous intents.
+func _handle_intent(intent: MoveDirectionIntent) -> void:
+	if not intent:
+		return
+
+	if state_data:
+		state_data.handle_intent(intent)
+
+
 ## Called when this node is made active by the [StateMachine].
 func _on_state_start() -> void:
 	if not state_data:

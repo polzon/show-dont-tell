@@ -21,6 +21,11 @@ func handle_command(_command: Command) -> void:
 	pass
 
 
+## Receives the continuous movement intent while this state is active.
+func handle_intent(_intent: MoveDirectionIntent) -> void:
+	pass
+
+
 ## Runs once per rendered frame while the state is active.
 func process_tick(_delta: float) -> void:
 	pass

@@ -25,5 +25,6 @@ func get_name() -> StringName:
 	return FALLBACK_NAME
 
 
+## Returns a list of all [Command]-extended scripts in the project.
 static func get_global_command_list() -> PackedStringArray:
 	return SdtUtils.get_class_list_of_type(Command)
