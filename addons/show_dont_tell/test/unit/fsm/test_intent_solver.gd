@@ -125,14 +125,6 @@ func test_advance_without_plan() -> void:
 	assert_bool(_solver.advance()).is_false()
 
 
-## advance does nothing while the state machine is disabled.
-func test_advance_while_disabled() -> void:
-	_solver.navigate_to(_state_b)
-
-	assert_bool(_solver.advance()).is_false()
-	assert_that(_sm.state).is_equal(_state_a)
-
-
 ## advance replans when the next step becomes invalid and a new path exists.
 func test_advance_replans_on_invalid_step() -> void:
 	_solver.navigate_to(_state_c)

@@ -25,7 +25,6 @@ func find_state_of_type(state_type: GDScript) -> FiniteState:
 
 
 func _ready() -> void:
-	child_entered_tree.connect(_on_child_entered_tree)
 	_connect_child_state_signals()
 
 	var first_state := _find_first_finite_state()
@@ -37,23 +36,18 @@ func _ready() -> void:
 		set_physics_process(false)
 
 
-func _on_child_entered_tree(child: Node) -> void:
-	var child_state := child as FiniteState
-	if child_state:
-		_connect_child_state_signals()
-
-
 ## Connects every direct [FiniteState] child's
 ## [signal requested_state_change] so the machine can act on requests.
 func _connect_child_state_signals() -> void:
 	for child: Node in get_children():
 		var child_state := child as FiniteState
-		if (
-			child_state
-			and not child_state.requested_state_change.is_connected(
-				change_state_node
+		if child_state:
+			assert(
+				not child_state.requested_state_change.is_connected(
+					change_state_node
+				),
+				"Child state should not connect multiple times."
 			)
-		):
 			child_state.requested_state_change.connect(change_state_node)
 
 
