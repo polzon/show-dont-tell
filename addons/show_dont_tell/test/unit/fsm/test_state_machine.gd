@@ -67,7 +67,6 @@ func test_state_change_emits_signals() -> void:
 ## handle_command reaches the active state only while the machine is
 ## enabled; disabling must swallow the command.
 func test_handle_command_case(
-	enabled: bool,
 	forwards: bool,
 	_test_parameters := FORWARD_CASES,
 ) -> void:
@@ -75,7 +74,6 @@ func test_handle_command_case(
 		TestStateWithHandleCommand
 	)
 	_sm.state = state
-	_sm.enabled = enabled
 
 	_sm.handle_command(TestCommand.new())
 

@@ -11,12 +11,6 @@ signal state_timeout
 var parent_state: FiniteState
 
 
-## The [StateMachine] that is handling the [FiniteState]. Resolved via
-## the parent state's ancestor walk.
-func get_state_machine() -> StateMachine:
-	return parent_state.state_machine if parent_state else null
-
-
 func ready() -> void:
 	pass
 

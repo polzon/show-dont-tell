@@ -27,11 +27,6 @@ enum TickMode { PROCESS, PHYSICS }
 ## on [method _physics_process].
 @export var tick_mode := TickMode.PHYSICS
 
-## The [StateMachine] that is handling the [FiniteState]. Resolved by
-## walking up the ancestor chain.
-var state_machine: StateMachine:
-	get = get_state_machine
-
 
 func _ready() -> void:
 	child_entered_tree.connect(_on_child_entered_tree)
@@ -52,8 +47,11 @@ func _on_child_entered_tree(child: Node) -> void:
 func _connect_child_state_signals() -> void:
 	for child: Node in get_children():
 		var child_state := child as FiniteState
-		if child_state and not child_state.requested_state_change.is_connected(
-			_on_child_requested_state_change
+		if (
+			child_state
+			and not child_state.requested_state_change.is_connected(
+				_on_child_requested_state_change
+			)
 		):
 			child_state.requested_state_change.connect(
 				_on_child_requested_state_change
@@ -62,17 +60,6 @@ func _connect_child_state_signals() -> void:
 
 func _on_child_requested_state_change(new_state: FiniteState) -> void:
 	requested_state_change.emit(new_state)
-
-
-## Finds the owning [StateMachine] by walking up the ancestor chain.
-func get_state_machine() -> StateMachine:
-	var ancestor: Node = get_parent()
-	while ancestor:
-		var machine := ancestor as StateMachine
-		if machine:
-			return machine
-		ancestor = ancestor.get_parent()
-	return null
 
 
 ## Propagated from the [StateMachine] while this is the current state.
@@ -186,33 +173,6 @@ func _set_state_data(new_state_data: StateData) -> void:
 	state_data = new_state_data
 	if state_data:
 		state_data.parent_state = self
-
-
-## Returns the active [FiniteState] the [StateMachine] is processing.
-func current_state() -> FiniteState:
-	if state_machine:
-		return state_machine.state
-	push_error("FiniteState: No state machine found for state: %s" % name)
-	return null
-
-
-func find_state_of_type(state_type: GDScript) -> FiniteState:
-	if not state_machine:
-		return null
-	return state_machine.find_state_of_type(state_type)
-
-
-## Returns if this is the current state being processed by the [StateMachine].
-func is_current_state() -> bool:
-	return current_state() == self
-
-
-## Request the [StateMachine] to change to [parameter new_state]. This parameter
-## takes a [GDScript] object, assuming it's a script that inherits
-## [FiniteState], otherwise it returns an error.
-func change_state(new_state: GDScript) -> void:
-	var state_node := find_state_of_type(new_state)
-	change_state_node(state_node)
 
 
 func change_state_node(state_node: FiniteState) -> void:

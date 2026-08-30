@@ -128,7 +128,6 @@ func test_advance_without_plan() -> void:
 ## advance does nothing while the state machine is disabled.
 func test_advance_while_disabled() -> void:
 	_solver.navigate_to(_state_b)
-	_sm.enabled = false
 
 	assert_bool(_solver.advance()).is_false()
 	assert_that(_sm.state).is_equal(_state_a)

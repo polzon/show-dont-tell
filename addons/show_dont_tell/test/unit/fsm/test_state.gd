@@ -1,14 +1,7 @@
-class_name TestState
 extends GdUnitTestSuite
 ## Test the FiniteState class.
 
 const DELTA := 0.016
-
-const CURRENT_CASES: Array[Array] = [
-	# [state_is_machine_current, expected]
-	[true, true],
-	[false, false],
-]
 
 var _state_machine: StateMachine
 
@@ -35,29 +28,19 @@ func before_test() -> void:
 	)
 
 
-## is_current_state reflects whether the state is the machine's active
-## state, for both the current and a sibling state.
-func test_is_current_state_case(
-	current_is_selected: bool,
-	expected: bool,
-	_test_parameters := CURRENT_CASES,
-) -> void:
-	var state: FiniteState = _state_a if current_is_selected else _state_b
-	_state_machine.state = _state_a
+## A state's change request bubbles up to its parent state.
+func test_child_request_forwards_to_parent() -> void:
+	var parent := _create_state(TestStateA, &"Parent")
+	var child := _create_state(TestStateB, &"Child")
+	parent.add_child(child)
+	var received: Array[Variant] = []
+	parent.requested_state_change.connect(
+		func(new_state: FiniteState) -> void: received.append(new_state)
+	)
 
-	assert_bool(state.is_current_state()).is_equal(expected)
+	child.change_state_node(_state_a)
 
-
-func test_state_machine_getter() -> void:
-	_state_machine.state = _state_a
-
-	assert_that(_state_a.state_machine).is_equal(_state_machine)
-
-
-func test_current_state_returns_state() -> void:
-	_state_machine.state = _state_a
-
-	assert_that(_state_a.current_state()).is_equal(_state_a)
+	assert_array(received).contains_exactly([_state_a])
 
 
 func test_tick_called_when_current() -> void:
