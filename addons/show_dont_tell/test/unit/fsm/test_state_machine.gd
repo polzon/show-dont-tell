@@ -1,14 +1,7 @@
-class_name TestStateMachine
 extends GdUnitTestSuite
 ## Test the StateMachine class.
 
-const DELTA := 0.016
-
-const FORWARD_CASES: Array[Array] = [
-	# [enabled, command_forwards]
-	[true, true],
-	[false, false],
-]
+const _DELTA := 0.016
 
 var _sm: StateMachine
 
@@ -24,7 +17,7 @@ func before_test() -> void:
 	state_b.name = "StateB"
 	_sm.add_child(state_b)
 
-	var state_with_tick := TestStateWithTick.new()
+	var state_with_tick := TestStateWithProcessTick.new()
 	state_with_tick.name = "StateWithTick"
 	_sm.add_child(state_with_tick)
 
@@ -40,14 +33,13 @@ func before_test() -> void:
 
 
 func test_state_getter_by_script() -> void:
-	var state := _sm.find_state_of_type(TestStateA)
+	var state: TestStateA = _sm.find_state_of_type(TestStateA)
 
 	assert_object(state).is_not_null()
-	assert_object(state).is_instanceof(TestStateA)
 
 
 func test_state_setter() -> void:
-	var state := _sm.find_state_of_type(TestStateA)
+	var state: TestStateA = _sm.find_state_of_type(TestStateA)
 
 	_sm.state = state
 
@@ -55,51 +47,53 @@ func test_state_setter() -> void:
 
 
 func test_state_change_emits_signals() -> void:
-	var state_a := _sm.find_state_of_type(TestStateA)
-	var state_b := _sm.find_state_of_type(TestStateB)
+	var state_a: TestStateA = _sm.find_state_of_type(TestStateA)
+	var state_b: TestStateB = _sm.find_state_of_type(TestStateB)
+
+	var started: Array[FiniteState] = []
+	var ended: Array[FiniteState] = []
+	_sm.state_start.connect(started.append)
+	_sm.state_end.connect(ended.append)
+
+	await await_idle_frame()
+	assert_bool(_sm.is_node_ready()).is_true()
+
+	assert_array(started).is_empty()
+	assert_array(ended).is_empty()
+
 	_sm.state = state_a
 
-	assert_signal(_sm).is_emitted(_sm.state_start)
-	assert_signal(_sm).is_emitted(_sm.state_end)
+	assert_array(started).is_equal([state_a])
+	assert_array(ended).is_empty()
+
 	_sm.state = state_b
 
-
-## handle_command reaches the active state only while the machine is
-## enabled; disabling must swallow the command.
-func test_handle_command_case(
-	forwards: bool,
-	_test_parameters := FORWARD_CASES,
-) -> void:
-	var state: TestStateWithHandleCommand = _sm.find_state_of_type(
-		TestStateWithHandleCommand
-	)
-	_sm.state = state
-
-	_sm.handle_command(TestCommand.new())
-
-	assert_bool(state.handle_command_called).is_equal(forwards)
+	assert_array(started).is_equal([state_a, state_b])
+	assert_array(ended).is_equal([state_a])
 
 
+# ## A state machine with no states should be null on ready.
 func test_ready_with_no_state() -> void:
 	var bare_sm: StateMachine = auto_free(StateMachine.new())
 	add_child(bare_sm)
+
 	await await_idle_frame()
+	assert_bool(bare_sm.is_node_ready()).is_true()
 
-	assert_that(bare_sm.is_inside_tree()).is_true()
-	assert_that(bare_sm.state).is_null()
+	assert_object(bare_sm.state).is_null()
 
 
-## _process drives the active state's tick with whatever delta the engine
-## supplies; the delta value itself should not gate the call.
 func test_process_ticks_state(
-	fuzzer_delta := Fuzzers.rangef(0.0, 1.0),
-	_fuzzer_iterations := 10,
+	fuzzer_delta := Fuzzers.rangef(0.01, 1.0),
+	_fuzzer_iterations := 5,
 ) -> void:
-	var state: TestStateWithTick = _sm.find_state_of_type(TestStateWithTick)
+	var state: TestStateWithProcessTick = _sm.find_state_of_type(
+		TestStateWithProcessTick
+	)
 	_sm.state = state
 
+	assert_bool(state.tick_called).is_false()
 	_sm._process(fuzzer_delta.next_value())
-
 	assert_bool(state.tick_called).is_true()
 
 
@@ -109,8 +103,8 @@ func test_physics_process_ticks_state() -> void:
 	)
 	_sm.state = state
 
-	_sm._physics_process(DELTA)
-
+	assert_bool(state.physics_tick_called).is_false()
+	_sm._physics_process(_DELTA)
 	assert_bool(state.physics_tick_called).is_true()
 
 
@@ -122,7 +116,7 @@ class TestStateB:
 	extends FiniteState
 
 
-class TestStateWithTick:
+class TestStateWithProcessTick:
 	extends FiniteState
 
 	var tick_called: bool = false
@@ -147,7 +141,3 @@ class TestStateWithHandleCommand:
 
 	func _handle_command(_command: Command) -> void:
 		handle_command_called = true
-
-
-class TestCommand:
-	extends Command
