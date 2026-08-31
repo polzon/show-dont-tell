@@ -32,8 +32,8 @@ func before_test() -> void:
 func test_child_request_forwards_to_parent() -> void:
 	var parent := _create_state(TestStateA, &"Parent")
 	var child := _create_state(TestStateB, &"Child")
-	parent.add_child(child)
-	var received: Array[Variant] = []
+	child.reparent(parent)
+	var received: Array[FiniteState] = []
 	parent.requested_state_change.connect(
 		func(new_state: FiniteState) -> void: received.append(new_state)
 	)
