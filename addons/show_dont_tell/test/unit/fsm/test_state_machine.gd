@@ -55,24 +55,25 @@ func test_state_change_emits_signals() -> void:
 	_sm.state_start.connect(started.append)
 	_sm.state_end.connect(ended.append)
 
-	await await_idle_frame()
+	# Ensure test setup baseline.
+	assert_bool(state_a.is_node_ready()).is_true()
+	assert_bool(state_b.is_node_ready()).is_true()
 	assert_bool(_sm.is_node_ready()).is_true()
 
+	# The StateMachine has already been readied, and if no state is defined
+	# then it will assign the first child FiniteState.
+	assert_object(_sm.state).is_equal(state_a)
+
+	# Should be empty because state_a was ready before this test started.
 	assert_array(started).is_empty()
-	assert_array(ended).is_empty()
-
-	_sm.state = state_a
-
-	assert_array(started).is_equal([state_a])
 	assert_array(ended).is_empty()
 
 	_sm.state = state_b
 
-	assert_array(started).is_equal([state_a, state_b])
+	assert_array(started).is_equal([state_b])
 	assert_array(ended).is_equal([state_a])
 
 
-# ## A state machine with no states should be null on ready.
 func test_ready_with_no_state() -> void:
 	var bare_sm: StateMachine = auto_free(StateMachine.new())
 	add_child(bare_sm)
