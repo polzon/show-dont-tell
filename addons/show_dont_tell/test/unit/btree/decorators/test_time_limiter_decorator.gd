@@ -1,4 +1,3 @@
-class_name TestTimeLimiterDecorator
 extends GdUnitTestSuite
 ## Test the BT_TimeLimiterDecorator (limits execution duration).
 

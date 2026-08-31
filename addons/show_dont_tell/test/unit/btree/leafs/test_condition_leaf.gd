@@ -1,4 +1,3 @@
-class_name TestConditionLeaf
 extends GdUnitTestSuite
 ## Test the BT_ConditionLeaf (evaluates a condition).
 

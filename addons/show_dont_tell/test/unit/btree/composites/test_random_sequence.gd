@@ -1,4 +1,3 @@
-class_name TestRandomSequence
 extends GdUnitTestSuite
 ## Test the BT_RandomSequence (shuffles child order).
 

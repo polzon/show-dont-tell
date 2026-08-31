@@ -1,4 +1,3 @@
-class_name TestCommandLeaf
 extends GdUnitTestSuite
 ## Test the BT_CommandLeaf (executes an action).
 

@@ -1,4 +1,3 @@
-class_name TestCooldownDecorator
 extends GdUnitTestSuite
 ## Test the BT_CooldownDecorator (blocks execution during cooldown).
 

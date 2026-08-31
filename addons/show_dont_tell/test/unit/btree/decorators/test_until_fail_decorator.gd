@@ -1,4 +1,3 @@
-class_name TestUntilFailDecorator
 extends GdUnitTestSuite
 ## Test the BT_UntilFailDecorator (repeats until child fails).
 

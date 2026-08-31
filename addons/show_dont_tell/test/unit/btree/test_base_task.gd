@@ -1,4 +1,3 @@
-class_name TestBaseTask
 extends GdUnitTestSuite
 ## Test the BehaviorTask base class.
 
@@ -26,28 +25,33 @@ func test_initial_status_is_success() -> void:
 
 
 func test_execute_returns_status() -> void:
-	var bt := _create_behavior_tree()
-	var task: TestTask = bt.get_child(0)
+	var task := _create_task_in_tree()
 
 	var status := task.execute(DELTA)
 
 	assert_that(status).is_equal(BehaviorTask.SUCCESS)
 
 
+## execute() emits task_started exactly once for a fresh (non-running) task;
+## the signal drives tree-level bookkeeping so a missed emit breaks the tree.
 func test_execute_emits_task_started() -> void:
-	var bt := _create_behavior_tree()
-	var task: TestTask = bt.get_child(0)
+	var task := _create_task_in_tree()
+	var started := _capture_signal(task.task_started)
 
-	assert_signal(task).is_emitted("task_started")
 	task.execute(DELTA)
 
+	assert_bool(started.called).is_true()
 
+
+## execute() emits task_ended when the task finishes in the same tick; a
+## non-running completion must always close out the task's lifecycle.
 func test_execute_emits_task_ended() -> void:
-	var bt := _create_behavior_tree()
-	var task: TestTask = bt.get_child(0)
+	var task := _create_task_in_tree()
+	var ended := _capture_signal(task.task_ended)
 
-	assert_signal(task).is_emitted("task_ended")
 	task.execute(DELTA)
+
+	assert_bool(ended.called).is_true()
 
 
 func test_child_task_discovery() -> void:
@@ -96,8 +100,7 @@ func test_get_child_task_returns_null() -> void:
 
 
 func test_execute_child() -> void:
-	var bt := _create_behavior_tree()
-	var parent := bt.get_child(0) as BehaviorTask
+	var parent := _create_task_in_tree()
 	parent.add_child(TestTask.new())
 
 	var status := parent._execute_child(DELTA)
@@ -176,6 +179,30 @@ func _create_behavior_tree() -> BehaviorTree:
 	bt._find_child_tasks()
 
 	return bt
+
+
+## Creates a root task that already lives inside a behavior tree, which
+## execute() requires.
+func _create_task_in_tree() -> TestTask:
+	var bt := _create_behavior_tree()
+	return bt.get_child(0) as TestTask
+
+
+## Connects a signal to a flag recorder so tests can assert emission without
+## assert_signal(); returns the recorder to inspect after acting.
+func _capture_signal(signal_to_watch: Signal) -> SignalFlag:
+	var flag := SignalFlag.new()
+	signal_to_watch.connect(flag.mark_called)
+	return flag
+
+
+class SignalFlag:
+	extends RefCounted
+
+	var called := false
+
+	func mark_called() -> void:
+		called = true
 
 
 class TestBehaviorTree:

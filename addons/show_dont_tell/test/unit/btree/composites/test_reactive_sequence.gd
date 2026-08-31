@@ -1,4 +1,3 @@
-class_name TestReactiveSequence
 extends GdUnitTestSuite
 ## Test the BT_ReactiveSequence (restarts children each tick).
 

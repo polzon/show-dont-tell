@@ -1,4 +1,3 @@
-class_name TestRandomSelector
 extends GdUnitTestSuite
 ## Test the BT_RandomSelector (randomizes child order).
 

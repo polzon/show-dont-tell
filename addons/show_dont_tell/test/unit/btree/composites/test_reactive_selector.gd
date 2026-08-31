@@ -1,4 +1,3 @@
-class_name TestReactiveSelector
 extends GdUnitTestSuite
 ## Test the BT_ReactiveSelector (re-evaluates children each tick).
 

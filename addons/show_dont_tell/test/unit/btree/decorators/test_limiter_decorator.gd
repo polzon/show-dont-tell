@@ -1,4 +1,3 @@
-class_name TestLimiterDecorator
 extends GdUnitTestSuite
 ## Test the BT_LimiterDecorator (limits execution count).
 

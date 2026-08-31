@@ -1,4 +1,3 @@
-class_name TestFailerDecorator
 extends GdUnitTestSuite
 ## Test the BT_FailerDecorator (returns FAILED regardless).
 

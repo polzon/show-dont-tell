@@ -1,4 +1,3 @@
-class_name TestBlackboard
 extends GdUnitTestSuite
 ## Test the BT_Blackboard class.
 

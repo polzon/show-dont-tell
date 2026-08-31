@@ -1,4 +1,3 @@
-class_name TestSelectorComposite
 extends GdUnitTestSuite
 ## Test the BT_SelectorComposite (executes children until success).
 

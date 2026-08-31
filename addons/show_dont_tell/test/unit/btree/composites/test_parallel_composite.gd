@@ -1,4 +1,3 @@
-class_name TestParallelComposite
 extends GdUnitTestSuite
 ## Test the BT_ParallelComposite (executes all children simultaneously).
 

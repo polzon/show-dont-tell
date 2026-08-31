@@ -1,4 +1,3 @@
-class_name TestSequenceComposite
 extends GdUnitTestSuite
 ## Test the BT_SequenceComposite (executes children in order).
 

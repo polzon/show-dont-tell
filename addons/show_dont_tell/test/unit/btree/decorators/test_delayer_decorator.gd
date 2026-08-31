@@ -1,4 +1,3 @@
-class_name TestDelayerDecorator
 extends GdUnitTestSuite
 ## Test the BT_DelayerDecorator (delays before executing child).
 

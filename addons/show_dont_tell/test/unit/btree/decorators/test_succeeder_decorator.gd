@@ -1,4 +1,3 @@
-class_name TestSucceederDecorator
 extends GdUnitTestSuite
 ## Test the BT_SucceederDecorator (returns SUCCESS regardless).
 

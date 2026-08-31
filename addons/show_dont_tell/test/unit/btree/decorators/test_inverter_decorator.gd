@@ -1,4 +1,3 @@
-class_name TestInverterDecorator
 extends GdUnitTestSuite
 ## Test the BT_InverterDecorator (inverts SUCCESS/FAILED).
 
