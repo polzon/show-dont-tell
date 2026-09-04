@@ -43,7 +43,7 @@ func test_state_setter() -> void:
 
 	_sm.state = state
 
-	assert_that(_sm.state).is_equal(state)
+	assert_object(_sm.state).is_equal(state)
 
 
 func test_state_change_emits_signals() -> void:

@@ -110,11 +110,11 @@ func test_advance_walks_plan() -> void:
 	_solver.navigate_to(_state_c)
 
 	assert_bool(_solver.advance()).is_true()
-	assert_that(_sm.state).is_equal(_state_b)
+	assert_object(_sm.state).is_equal(_state_b)
 	assert_bool(_solver.has_active_plan()).is_true()
 
 	assert_bool(_solver.advance()).is_true()
-	assert_that(_sm.state).is_equal(_state_c)
+	assert_object(_sm.state).is_equal(_state_c)
 	assert_bool(_solver.has_active_plan()).is_false()
 
 	assert_bool(_solver.advance()).is_false()
@@ -132,7 +132,7 @@ func test_advance_replans_on_invalid_step() -> void:
 	_a_to_c.can = true
 
 	assert_bool(_solver.advance()).is_true()
-	assert_that(_sm.state).is_equal(_state_c)
+	assert_object(_sm.state).is_equal(_state_c)
 
 
 ## advance abandons the plan when replan finds no path.

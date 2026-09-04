@@ -21,7 +21,7 @@ func test_status_enum_values() -> void:
 func test_initial_status_is_success() -> void:
 	var task := _create_test_task()
 
-	assert_that(task.status).is_equal(BehaviorTask.SUCCESS)
+	assert_int(task.status).is_equal(BehaviorTask.SUCCESS)
 
 
 func test_execute_returns_status() -> void:
@@ -29,7 +29,7 @@ func test_execute_returns_status() -> void:
 
 	var status := task.execute(DELTA)
 
-	assert_that(status).is_equal(BehaviorTask.SUCCESS)
+	assert_int(status).is_equal(BehaviorTask.SUCCESS)
 
 
 ## execute() emits task_started exactly once for a fresh (non-running) task;
@@ -60,22 +60,22 @@ func test_child_task_discovery() -> void:
 	var found := parent._find_child_tasks()
 
 	assert_int(found.size()).is_equal(2)
-	assert_that(found[0]).is_same(parent.child_tasks[0])
-	assert_that(found[1]).is_same(parent.child_tasks[1])
+	assert_object(found[0]).is_same(parent.child_tasks[0])
+	assert_object(found[1]).is_same(parent.child_tasks[1])
 
 
 func test_parent_task_reference() -> void:
 	var parent := _create_task_with_children(1)
 	var child := parent.child_tasks[0]
 
-	assert_that(child.parent_task).is_equal(parent)
+	assert_object(child.parent_task).is_equal(parent)
 
 
 func test_behavior_tree_assignment() -> void:
 	var bt := _create_behavior_tree()
 	var task := bt.get_child(0) as BehaviorTask
 
-	assert_that(task.behavior_tree).is_equal(bt)
+	assert_object(task.behavior_tree).is_equal(bt)
 
 
 func test_behavior_tree_propagates_to_children() -> void:
@@ -84,19 +84,19 @@ func test_behavior_tree_propagates_to_children() -> void:
 	var child := TestTask.new()
 	task.add_child(child)
 
-	assert_that(child.behavior_tree).is_equal(bt)
+	assert_object(child.behavior_tree).is_equal(bt)
 
 
 func test_get_child_task_returns_first() -> void:
 	var task := _create_task_with_children(1)
 
-	assert_that(task._get_child_task()).is_same(task.child_tasks[0])
+	assert_object(task._get_child_task()).is_same(task.child_tasks[0])
 
 
 func test_get_child_task_returns_null() -> void:
 	var task := _create_test_task()
 
-	assert_that(task._get_child_task()).is_null()
+	assert_object(task._get_child_task()).is_null()
 
 
 func test_execute_child() -> void:
@@ -105,7 +105,7 @@ func test_execute_child() -> void:
 
 	var status := parent._execute_child(DELTA)
 
-	assert_that(status).is_equal(BehaviorTask.SUCCESS)
+	assert_int(status).is_equal(BehaviorTask.SUCCESS)
 
 
 ## task_index clamps to the child range; negatives and over-range indices
@@ -136,7 +136,7 @@ func test_next_task_advances_or_wraps(
 	var next := task.next_task()
 
 	assert_int(task.task_index).is_equal(expected_index)
-	assert_that(next).is_same(task.child_tasks[expected_index])
+	assert_object(next).is_same(task.child_tasks[expected_index])
 
 
 ## first_task always returns the leading child and resets the index to zero,
@@ -151,7 +151,7 @@ func test_first_task_resets_index(
 	var first := task.first_task()
 
 	assert_int(task.task_index).is_zero()
-	assert_that(first).is_same(task.child_tasks[0])
+	assert_object(first).is_same(task.child_tasks[0])
 
 
 func _create_test_task() -> BehaviorTask:

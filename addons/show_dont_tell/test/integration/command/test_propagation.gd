@@ -40,14 +40,14 @@ func test_handle_command_case(
 
 	machine.handle_command(command)
 
-	assert_that(state.handle_command_called).is_true()
+	assert_bool(state.handle_command_called).is_true()
 	assert_int(state.handle_command_call_count).is_equal(1)
 	if has_state_data:
 		if reaches_state_data:
-			assert_that(state_data.last_command).is_same(command)
+			assert_object(state_data.last_command).is_same(command)
 		else:
-			assert_that(state_data.last_command).is_null()
-	assert_that(command.is_consumed()).is_equal(consumed)
+			assert_object(state_data.last_command).is_null()
+	assert_bool(command.is_consumed()).is_equal(consumed)
 
 
 func _build_topology(state: TestPropagationState, topology: int) -> void:
