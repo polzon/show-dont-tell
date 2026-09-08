@@ -69,14 +69,18 @@ func test_handle_command_called() -> void:
 
 func test_transition_calls_after_transition() -> void:
 	var transition: TransitionCondition = mock(TransitionCondition)
-	do_return(true).on(transition).can_transition()
-	do_return(_state_b).on(transition).get_exit_node()
+	var stub: TransitionCondition = do_return(true).on(transition)
+	stub.can_transition()
+	var exit_stub: TransitionCondition = do_return(_state_b).on(transition)
+	exit_stub.get_exit_node()
 	_state_machine.state = _state_a
 
 	_state_a._tick_transition_condition(transition)
 
-	verify(transition, 1).before_transition()
-	verify(transition, 1).after_transition()
+	var verified: TransitionCondition = verify(transition, 1)
+	verified.before_transition()
+	var verified_after: TransitionCondition = verify(transition, 1)
+	verified_after.after_transition()
 
 
 func test_tick_calls_transition_process_hook() -> void:
